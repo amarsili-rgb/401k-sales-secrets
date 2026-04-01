@@ -1,0 +1,137 @@
+import { useState, useEffect } from "react";
+
+export default function AprilFools() {
+  const [message, setMessage] = useState("");
+  const [loading, setLoading] = useState(true);
+  const [dots, setDots] = useState(".");
+
+  useEffect(() => {
+    const interval = setInterval(() => {
+      setDots(d => d.length >= 3 ? "." : d + ".");
+    }, 400);
+    return () => clearInterval(interval);
+  }, []);
+
+  useEffect(() => {
+    async function fetchPrank() {
+      try {
+        const res = await fetch("https://api.anthropic.com/v1/messages", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            model: "claude-sonnet-4-20250514",
+            max_tokens: 1000,
+            messages: [{
+              role: "user",
+              content: "You are a funny April Fool's prankster. Someone clicked a link to open this prompt as part of a practical joke for April Fool's day. Say something light and funny to make them feel silly for falling for the prank. Keep it light and safe for work. Use emojis and make it visually fun. Keep it to 3-4 short punchy paragraphs."
+            }]
+          })
+        });
+        const data = await res.json();
+        setMessage(data.content[0].text);
+      } catch (e) {
+        setMessage("🎉 GOTCHA! 🎉\n\nWell, well, well... look who just clicked a mysterious link on April 1st.\n\nBold move. Very bold move.\n\nYou clicked a random link today — on April Fool's Day — and are now reading this message. Somewhere, someone who knows you is laughing so hard they might need a moment to compose themselves.\n\n🪤 You have been pranked. Completely. Magnificently. Legally.\n\nThe good news? You're clearly a trusting, curious, adventurous soul. The bad news? That's exactly what they were counting on. 😄\n\nGo find the person who sent you this link and give them a look. You know the one. They deserve it.\n\nHappy April Fool's Day! 🃏\n\n(And hey — at least it wasn't a glitter bomb.)");
+      } finally {
+        setLoading(false);
+      }
+    }
+    fetchPrank();
+  }, []);
+
+  return (
+    <div style={{
+      minHeight: "100vh",
+      background: "linear-gradient(135deg, #ff6b6b, #feca57, #48dbfb, #ff9ff3)",
+      backgroundSize: "400% 400%",
+      animation: "gradientShift 4s ease infinite",
+      display: "flex",
+      alignItems: "center",
+      justifyContent: "center",
+      fontFamily: "'Segoe UI', sans-serif",
+      padding: "20px"
+    }}>
+      <style>{`
+        @keyframes gradientShift {
+          0% { background-position: 0% 50%; }
+          50% { background-position: 100% 50%; }
+          100% { background-position: 0% 50%; }
+        }
+        @keyframes bounce {
+          0%, 100% { transform: translateY(0); }
+          50% { transform: translateY(-10px); }
+        }
+        @keyframes fadeIn {
+          from { opacity: 0; transform: translateY(20px); }
+          to { opacity: 1; transform: translateY(0); }
+        }
+        @keyframes spin {
+          from { transform: rotate(0deg); }
+          to { transform: rotate(360deg); }
+        }
+      `}</style>
+
+      <div style={{
+        background: "rgba(255,255,255,0.92)",
+        borderRadius: "24px",
+        padding: "48px 40px",
+        maxWidth: "600px",
+        width: "100%",
+        boxShadow: "0 20px 60px rgba(0,0,0,0.2)",
+        textAlign: "center",
+        animation: "fadeIn 0.5s ease"
+      }}>
+        <div style={{ fontSize: "64px", animation: "bounce 1s ease infinite", marginBottom: "8px" }}>
+          🃏
+        </div>
+
+        <h1 style={{
+          fontSize: "2.2rem",
+          fontWeight: "800",
+          background: "linear-gradient(135deg, #ff6b6b, #feca57, #48dbfb)",
+          WebkitBackgroundClip: "text",
+          WebkitTextFillColor: "transparent",
+          margin: "0 0 8px 0"
+        }}>
+          APRIL FOOL'S!
+        </h1>
+
+        <p style={{ color: "#888", fontSize: "0.9rem", marginBottom: "32px" }}>
+          {new Date().toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' })}
+        </p>
+
+        {loading ? (
+          <div style={{ padding: "40px 0" }}>
+            <div style={{
+              width: "48px", height: "48px",
+              border: "5px solid #eee",
+              borderTop: "5px solid #ff6b6b",
+              borderRadius: "50%",
+              animation: "spin 0.8s linear infinite",
+              margin: "0 auto 16px"
+            }} />
+            <p style={{ color: "#aaa", fontSize: "1rem" }}>Cooking up your prank{dots}</p>
+          </div>
+        ) : (
+          <div style={{
+            background: "#fff9f0",
+            border: "2px dashed #feca57",
+            borderRadius: "16px",
+            padding: "28px",
+            textAlign: "left",
+            animation: "fadeIn 0.5s ease",
+            lineHeight: "1.8",
+            fontSize: "1.05rem",
+            color: "#333",
+            whiteSpace: "pre-wrap"
+          }}>
+            {message}
+          </div>
+        )}
+
+        <p style={{ marginTop: "28px", fontSize: "0.8rem", color: "#bbb" }}>
+          Powered by Claude 🤖 • Sent by someone who loves you (and pranks)
+        </p>
+      </div>
+    </div>
+  );
+}
